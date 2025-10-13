@@ -14,7 +14,7 @@ interface ResultListener {
 
 class AccelerometerHelper(
     context: Context,
-    private val frequencyHz: Float = 20f,      // frecuencia deseada en Hz
+    private val frequencyHz: Float = 50f,      // frecuencia deseada en Hz
     private val onDataUpdate: (x: Float, y: Float, z: Float) -> Unit
 ) : SensorEventListener {
 
@@ -35,8 +35,10 @@ class AccelerometerHelper(
         sensorManager.registerListener(this, accelerometer, delayMicroseconds)
     }
 
+
+
     fun stop() {
-        sensorManager.unregisterListener(this)
+        //sensorManager.unregisterListener(this)
     }
 
     override fun onSensorChanged(event: SensorEvent) {
