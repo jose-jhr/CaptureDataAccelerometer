@@ -1,6 +1,7 @@
 package com.jhr.acelerometromodel
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -11,7 +12,7 @@ class MainActivity : AppCompatActivity() {
 
     private var index = 0
 
-    private val windowSize = 100
+    private val windowSize = 50
     lateinit var vb : ActivityMainBinding
 
     // Declarar las ventanas y el índice como propiedades de la clase
@@ -41,7 +42,7 @@ class MainActivity : AppCompatActivity() {
                 runOnUiThread {
                     vb.sIndex.text = "Index: $index"
                 }
-                if (index == 100) {
+                if (index == windowSize) {
                     val input = FloatArray(300) // 3 canales * 100 muestras
                     for (i in 0 until 100) {
                         input[i] = windowX[i]       // x[0..99]
@@ -50,7 +51,8 @@ class MainActivity : AppCompatActivity() {
                     }
                     modelPytorch.inferencia(input) { scores ->
                         val maxIndex = scores.indices.maxByOrNull { scores[it] } ?: -1
-                        val activities = arrayOf("Bajando Escaleras", "Caminando", "Corriendo", "De Pie", "Sentado",  "Subiendo Escaleras")
+                        val activities = arrayOf("caminando", "corriendo", "levantandose", "quito", "sentandose")
+                        Log.d("ResultadoNeuronal","Actividad: ${if (maxIndex != -1) activities[maxIndex] else "Desconocida"} indice: $maxIndex")
                         val activity = if (maxIndex != -1) activities[maxIndex] else "Desconocida"
                         runOnUiThread {
                             vb.sResultado.text = "Actividad: $activity indice: $maxIndex"
