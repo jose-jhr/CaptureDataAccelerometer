@@ -24,7 +24,7 @@ class MainActivity : AppCompatActivity() {
 
     private var index = 0
 
-    private val windowSize = 100
+    private val windowSize = 50
     lateinit var vb : ActivityMainBinding
 
     // Declarar las ventanas y el índice como propiedades de la clase
@@ -133,9 +133,26 @@ class MainActivity : AppCompatActivity() {
                         vb.sy.text = "Y: %.2f".format(y)
                         vb.sz.text = "Z: %.2f".format(z)
                     }
+
+
+                    if (index == windowSize){
+                        val input = FloatArray(3 * windowSize) // 3 canales * 100 muestras
+                        for (i in 0 until windowSize) {
+                            input[i] = windowX[i]       // x[0..99]
+                            input[i + windowSize] = windowY[i] // y[0..99]
+                            input[i + 2 * windowSize] = windowZ[i] // z[0..99]
+                        }
+                        modelPytorch.inferencia(input) { scores ->
+                            val maxIndex = scores.indices.maxByOrNull { scores[it] } ?: -1
+                            val activities = arrayOf("Bajando Escaleras", "Caminando", "Corriendo", "De Pie", "Sentado",  "Subiendo Escaleras")
+                            val activity = if (maxIndex != -1) activities[maxIndex] else "Desconocida"
+                            runOnUiThread {
+                                vb.sResultado.text = "Actividad: $activity indice: $maxIndex"
+                            }
+                        }
+                        index = 0
+                    }
                 }
-
-
             }
         )
 
