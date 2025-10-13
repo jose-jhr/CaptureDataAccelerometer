@@ -69,7 +69,7 @@
             android:id="@+id/sIndex"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="40sp"
+            android:textSize="20sp"
             android:layout_marginStart="10dp"
             android:layout_marginEnd="10dp"
             app:layout_constraintEnd_toEndOf="parent"
@@ -77,17 +77,14 @@
             android:layout_marginTop="5dp"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <TextView
-            android:id="@+id/txtInicia"
+
+
+        <com.jjoe64.graphview.GraphView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textSize="20sp"
-            android:layout_marginStart="10dp"
-            android:layout_marginEnd="10dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            android:layout_marginTop="40dp"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:layout_height="200dip"
+            android:id="@+id/graph" />
+
+
 
 
         <Button
@@ -147,6 +144,106 @@
             android:backgroundTint="@color/design_default_color_secondary_variant"
             android:text="Reiniciar"
             app:layout_constraintTop_toTopOf="parent" />
+
+
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            >
+
+            <RadioGroup
+                android:id="@+id/radioGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                >
+
+                <RadioButton
+                    android:id="@+id/opcionLevantandose"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="leventandose"
+
+                    >
+                </RadioButton>
+
+                <RadioButton
+                    android:id="@+id/opcionSentandose"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="sentandose"
+                    android:layout_marginStart="10dp"
+                    >
+                </RadioButton>
+
+                <RadioButton
+                    android:id="@+id/opcionCaminando"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="caminando"
+                    android:layout_marginStart="10dp"
+                    >
+                </RadioButton>
+
+                <RadioButton
+                    android:id="@+id/opcionCorriendo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="corriendo"
+                    android:layout_marginStart="10dp"
+                    >
+                </RadioButton>
+
+                <RadioButton
+                    android:id="@+id/opcionQuieto"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="quieto"
+                    android:layout_marginStart="10dp"
+                    >
+                </RadioButton>
+
+                <RadioButton
+                    android:id="@+id/opcionGirandoIzquierda"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="girando_izquierda"
+                    android:layout_marginStart="10dp"
+                    >
+                </RadioButton>
+
+                <RadioButton
+                    android:id="@+id/opcionGirandoDerecha"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="girando_derecha"
+                    android:layout_marginStart="10dp"
+                    >
+                </RadioButton>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            </RadioGroup>
+
+        </HorizontalScrollView>
+
+
+
+
 
     </LinearLayout>
 

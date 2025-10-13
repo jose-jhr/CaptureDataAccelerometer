@@ -12,7 +12,7 @@ class ModelPytorch(val context: Context) {
         var module: Module
 
         init {
-            module = Module.load(assetFilePath(context, "model.pt"))
+            module = Module.load(assetFilePath(context, "model_android.pt"))
         }
 
     // Función auxiliar para cargar desde assets

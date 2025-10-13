@@ -2,19 +2,19 @@ package com.jhr.acelerometromodel
 
 import android.app.AlertDialog
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.os.Environment
-import android.renderscript.ScriptGroup.Input
-import android.text.InputFilter
 import android.widget.EditText
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.DialogCompat
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.jhr.acelerometromodel.databinding.ActivityMainBinding
+import com.jjoe64.graphview.series.DataPoint
+import com.jjoe64.graphview.series.LineGraphSeries
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -50,6 +50,10 @@ class MainActivity : AppCompatActivity() {
     var actividadActual = "Ninguna"
 
 
+    val xSeries = LineGraphSeries<DataPoint>()
+    val ySeries = LineGraphSeries<DataPoint>()
+    val zSeries = LineGraphSeries<DataPoint>()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -60,6 +64,41 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+
+        vb.graph.addSeries(xSeries)
+        vb.graph.addSeries(ySeries)
+        vb.graph.addSeries(zSeries)
+        vb.graph.viewport.isYAxisBoundsManual = true
+        vb.graph.viewport.isXAxisBoundsManual = true
+        vb.graph.viewport.setMinY(-15.0)
+        vb.graph.viewport.setMaxY(15.0)
+
+        xSeries.color = Color.BLUE
+        ySeries.color = Color.RED
+        zSeries.color = Color.GREEN
+
+        xSeries.title = "X"
+        ySeries.title = "Y"
+        zSeries.title = "Z"
+
+        vb.graph.legendRenderer.isVisible = true
+        vb.graph.legendRenderer.align = com.jjoe64.graphview.LegendRenderer.LegendAlign.TOP
+
+
+        //radio group
+        vb.radioGroup.setOnCheckedChangeListener { group, checkedId ->
+            when(checkedId){
+                R.id.opcionLevantandose -> {actividadActual = "levantandose" }
+                R.id.opcionSentandose -> {actividadActual = "sentandose" }
+                R.id.opcionCaminando -> {actividadActual = "caminando" }
+                R.id.opcionCorriendo -> {actividadActual = "corriendo" }
+                R.id.opcionGirandoDerecha -> {actividadActual = "girando_derecha" }
+                R.id.opcionGirandoIzquierda -> {actividadActual = "girando_izquierda" }
+                R.id.opcionQuieto -> {actividadActual = "quieto" }
+            }
+            Toast.makeText(this, "Actividad seleccionada: $actividadActual", Toast.LENGTH_SHORT).show()
+        }
+
 
         //iniciamos las filas
         csv.append("rawAccX,rawAccY,rawAccZ,timestamp,time_real,actividad\n")
@@ -85,6 +124,8 @@ class MainActivity : AppCompatActivity() {
                     csv.append("$x,$y,$z,$tiempoIdeal,$tiempoMuestreo,$actividadActual,\n")
                     runOnUiThread {
                         vb.sIndex.text = "Index: $index"
+                        //graficamos los datos provenientes del acelerometro
+                        graficar(x.toDouble(), y.toDouble(), z.toDouble(),tiempoIdeal.toDouble())
                     }
 
                     runOnUiThread {
@@ -121,7 +162,7 @@ class MainActivity : AppCompatActivity() {
             file.writeText(csv.toString())
             Toast.makeText(this, "Archivo guardado en Descargas", Toast.LENGTH_LONG).show()
 
-            val uri = FileProvider.getUriForFile(this, "${packageName}.provider", file)
+            val uri = FileProvider.getUriForFile(this, "${applicationContext.packageName}.provider", file)
 
 
             val intent = Intent(Intent.ACTION_SEND).apply {
@@ -196,6 +237,16 @@ class MainActivity : AppCompatActivity() {
             }
         )*/
         accelerometerHelper.start()
+
+
+    }
+
+    private fun graficar(x: Double, y: Double, z: Double, time: Double) {
+        xSeries.appendData(DataPoint(time, x), true, 200)
+        ySeries.appendData(DataPoint(time, y), true, 200)
+        zSeries.appendData(DataPoint(time, z), true, 200)
+
+
 
 
     }
