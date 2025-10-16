@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.os.Environment
+import android.util.Log
 import android.widget.EditText
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -28,9 +29,9 @@ class MainActivity : AppCompatActivity() {
     lateinit var vb : ActivityMainBinding
 
     // Declarar las ventanas y el índice como propiedades de la clase
-    private val windowX = FloatArray(windowSize)
-    private val windowY = FloatArray(windowSize)
-    private val windowZ = FloatArray(windowSize)
+    private val xBuffer = FloatArray(windowSize)
+    private val yBuffer = FloatArray(windowSize)
+    private val zBuffer = FloatArray(windowSize)
 
     private var statusCapture = false
     private var isInit = false
@@ -49,6 +50,7 @@ class MainActivity : AppCompatActivity() {
     //actividad actual
     var actividadActual = "Ninguna"
 
+    private var bufferIndex = 0
 
     val xSeries = LineGraphSeries<DataPoint>()
     val ySeries = LineGraphSeries<DataPoint>()
@@ -108,10 +110,36 @@ class MainActivity : AppCompatActivity() {
 
         val accelerometerHelper = AccelerometerHelper(this, 50f,
             onDataUpdate = { x, y, z ->
-                //windowX[index] = x
-                //windowY[index] = y
-                //windowZ[index] = z
-                index++
+                if (isInit){
+                    xBuffer[bufferIndex] = x
+                    yBuffer[bufferIndex] = y
+                    zBuffer[bufferIndex] = z
+                    index++
+
+                    bufferIndex = (bufferIndex + 1) % windowSize
+
+                    if (bufferIndex == 0) {
+                        // Buffer lleno: crear ventana y predecir
+                        val window = FloatArray(windowSize * 3)
+                        for (i in 0 until windowSize) {
+                            window[i] = xBuffer[i]
+                            window[i + windowSize] = yBuffer[i]
+                            window[i + 2 * windowSize] = zBuffer[i]
+                        }
+                        modelPytorch.inferencia(window,windowSize) { scores ->
+                            val maxIndex = scores.indices.maxByOrNull { scores[it] } ?: -1
+                            val activities = arrayOf("caminando", "corriendo", "levantandose", "quieto", "sentandose")
+                            Log.d("ResultNeuronal", "Scores: ${scores.joinToString(", ")}")
+                            val activity = if (maxIndex != -1) activities[maxIndex] else "Desconocida"
+                            runOnUiThread {
+                                vb.sResultado.text = "Actividad: $activity indice: $maxIndex"
+                            }
+                        }
+                        index = 0
+                    }
+
+                }
+
 
                 if(!statusCapture){
                     if(isInit){
@@ -134,7 +162,7 @@ class MainActivity : AppCompatActivity() {
                         vb.sz.text = "Z: %.2f".format(z)
                     }
 
-
+                    /*
                     if (index == windowSize){
                         val input = FloatArray(3 * windowSize) // 3 canales * 100 muestras
                         for (i in 0 until windowSize) {
@@ -144,15 +172,18 @@ class MainActivity : AppCompatActivity() {
                         }
                         modelPytorch.inferencia(input) { scores ->
                             val maxIndex = scores.indices.maxByOrNull { scores[it] } ?: -1
-                            val activities = arrayOf("Bajando Escaleras", "Caminando", "Corriendo", "De Pie", "Sentado",  "Subiendo Escaleras")
+                            val activities = arrayOf("caminando", "corriendo", "levantandose", "quieto", "sentandose")
+                            Log.d("ResultNeuronal", "Scores: ${scores.joinToString(", ")}")
                             val activity = if (maxIndex != -1) activities[maxIndex] else "Desconocida"
                             runOnUiThread {
                                 vb.sResultado.text = "Actividad: $activity indice: $maxIndex"
                             }
                         }
                         index = 0
-                    }
+                    }*/
                 }
+
+
             }
         )
 

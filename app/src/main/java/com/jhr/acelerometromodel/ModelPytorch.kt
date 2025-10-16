@@ -28,9 +28,9 @@ class ModelPytorch(val context: Context) {
         return file.absolutePath
     }
 
-    fun inferencia(input: FloatArray, callback: (scores: FloatArray) -> Unit) {
+    fun inferencia(input: FloatArray, windowSize: Int, callback: (scores: FloatArray) -> Unit) {
         // Para hacer inferencia:
-        val inputTensor = Tensor.fromBlob(input, longArrayOf(1, 3, 100))
+        val inputTensor = Tensor.fromBlob(input, longArrayOf(1, 3, windowSize.toLong()))
         val outputTensor = module.forward(IValue.from(inputTensor)).toTensor()
         val scores = outputTensor.dataAsFloatArray
         callback(scores)
